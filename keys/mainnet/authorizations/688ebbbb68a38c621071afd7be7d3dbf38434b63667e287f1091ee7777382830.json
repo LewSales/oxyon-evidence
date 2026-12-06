@@ -1,0 +1,39 @@
+{
+  "authorization": {
+    "schema": "oxyon.evidence.authorization.v1",
+    "issuer": "4e881c8217945f356900eb5e9e66fcbb05da3829",
+    "delegate": "ee9d194be80f4bafcb9e9f10f765f3afa431a8bc",
+    "role": "anchorer",
+    "scope": {
+      "claims": [
+        "winlew.airdrop.snapshot",
+        "winlew.airdrop.distribution"
+      ],
+      "recordSchema": "oxyon.evidence.record.v1",
+      "network": {
+        "id": "mainnet",
+        "chainId": "319e667ced10452a117472811130444ded357f26"
+      }
+    },
+    "validFrom": 1796515200000,
+    "validUntil": 1801353600000,
+    "statement": "Oxyon, identified on XL1 by address 4e881c8217945f356900eb5e9e66fcbb05da3829, authorises address ee9d194be80f4bafcb9e9f10f765f3afa431a8bc to anchor Oxyon evidence records of type winlew.airdrop.snapshot, winlew.airdrop.distribution on XL1 Mainnet (chain 319e667ced10452a117472811130444ded357f26) from 2026-12-06T00:00Z until 2027-01-31T00:00Z, unless revoked earlier.",
+    "doesNotAuthorise": "Anything else: speaking for Oxyon on other matters, moving Oxyon funds, issuing further authorisations, or anchoring on any other network.",
+    "revocation": "An oxyon.evidence.revocation.v1 record whose revokes field is this record's hash, committed on the same network by a transaction the issuer sends and signs (not carried in by another party's transaction), and published under keys/<network>/revocations/. It takes effect at its own block and does not invalidate records anchored before it.",
+    "version": 1
+  },
+  "receipt": {
+    "schema": "oxyon.evidence.receipt.v1",
+    "kind": "authorization",
+    "authorization": "688ebbbb68a38c621071afd7be7d3dbf38434b63667e287f1091ee7777382830",
+    "network": "mainnet",
+    "chainId": "319e667ced10452a117472811130444ded357f26",
+    "tx": "b6496432f2fd07423fb25d753481e4db1be5f12b38b715dfd428b0bcba37c017",
+    "signer": "4e881c8217945f356900eb5e9e66fcbb05da3829",
+    "block": 2308656,
+    "blockHash": "200610e028ea2e1922e75dc72a024f3d40f24d108a101a8cffb7697acf36a872",
+    "blockTime": 1796516986441,
+    "blockProducer": "7bbf96a1eca9db6a170f7cc0851bd136830f8581",
+    "version": 1
+  }
+}

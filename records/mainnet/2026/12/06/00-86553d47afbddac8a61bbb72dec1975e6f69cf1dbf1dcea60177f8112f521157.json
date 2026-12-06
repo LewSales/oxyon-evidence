@@ -1,0 +1,58 @@
+{
+  "record": {
+    "schema": "oxyon.evidence.record.v1",
+    "claim": {
+      "type": "winlew.airdrop.snapshot",
+      "statement": "WinLEW two-year anniversary airdrop: the final recipient list at the 2026-12-06T00:00Z registration cutoff, 10,000 WinLEW per wallet, under the rules published at winlew.co/news/two-year-anniversary-airdrop/. Sent from diglew.sol on 2026-12-07."
+    },
+    "subject": {
+      "kind": "winlew-airdrop",
+      "network": "mainnet",
+      "chainId": "319e667ced10452a117472811130444ded357f26"
+    },
+    "source": {
+      "kind": "archived",
+      "path": "blobs/sha256/ed/edae61062879c6d9da37e4e226a6c7185bc3794ffd3e189dcb6d59fa3043caa4.json",
+      "publisher": "the issuer; the archived copy is the only source"
+    },
+    "content": {
+      "mediaType": "application/json",
+      "algorithm": "sha256",
+      "canonicalization": "none — the exact bytes of the archived copy",
+      "sha256": "edae61062879c6d9da37e4e226a6c7185bc3794ffd3e189dcb6d59fa3043caa4",
+      "bytes": 17725
+    },
+    "observedAt": 1796517549378,
+    "issuedAt": 1796517549378,
+    "issuer": "4e881c8217945f356900eb5e9e66fcbb05da3829",
+    "anchoredBy": "ee9d194be80f4bafcb9e9f10f765f3afa431a8bc",
+    "authorization": "688ebbbb68a38c621071afd7be7d3dbf38434b63667e287f1091ee7777382830",
+    "establishes": "That these exact bytes existed, unchanged, no later than the block that anchors this record, under the authorization it cites.",
+    "doesNotEstablish": "That the activity they describe happened as described, or was fair. A commitment proves integrity and timing, not truth.",
+    "version": 1
+  },
+  "batch": {
+    "schema": "oxyon.geoproof.anchor.batch.v1",
+    "proofHashes": [
+      "86553d47afbddac8a61bbb72dec1975e6f69cf1dbf1dcea60177f8112f521157"
+    ],
+    "network": "xl1:mainnet:319e667ced10452a117472811130444ded357f26",
+    "anchoredAt": 1796517549378
+  },
+  "receipt": {
+    "schema": "oxyon.evidence.receipt.v1",
+    "kind": "anchor",
+    "record": "86553d47afbddac8a61bbb72dec1975e6f69cf1dbf1dcea60177f8112f521157",
+    "batch": "2c0818e58aa9351a3502b35c9c50832f74e9e33a71d7ed12559495e10a8ef25a",
+    "authorization": "688ebbbb68a38c621071afd7be7d3dbf38434b63667e287f1091ee7777382830",
+    "network": "mainnet",
+    "chainId": "319e667ced10452a117472811130444ded357f26",
+    "tx": "c73772f258d543f8010841bc77431224651240009feccd9b9f3a8366e6416687",
+    "signer": "ee9d194be80f4bafcb9e9f10f765f3afa431a8bc",
+    "block": 2308738,
+    "blockHash": "925e015c6464b72fd67e96cd6e9b81bbbcc63d613a47809ba6162e3936e0619b",
+    "blockTime": 1796517550806,
+    "blockProducer": "30251291ac55017d90a3c892ab5604bdacf9bcde",
+    "version": 1
+  }
+}

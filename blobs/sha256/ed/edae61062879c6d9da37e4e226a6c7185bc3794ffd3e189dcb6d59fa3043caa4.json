@@ -1,0 +1,634 @@
+{
+  "schema": "winlew.airdrop.snapshot.v1",
+  "event": "winlew-2y-anniversary",
+  "takenAt": "2026-12-06T00:00:00.000Z",
+  "source": "WinLEW airdrop registry (wallets registered with !register), cleaned: duplicates merged, invalid entries and project addresses left out",
+  "rule": "Frozen wallets (registered by 2026-11-14) once each; one payout per Discord account across frozen and later registrations, to the wallet saved at the cutoff; a wallet saved by several accounts is paid once; project-owned and enforced-ban wallets left out.",
+  "token": {
+    "network": "solana:mainnet",
+    "mint": "DnrcdQVH7fdbmm4EyD7LjT9mNNozF5HuWMeKcpvjpump",
+    "decimals": 6
+  },
+  "treasury": "FcEtZqVowuhF2hdysy7qxJYRhu1eNZ8ws2JqHUDmPPjE",
+  "recipients": [
+    {
+      "wallet": "21NCBtjc2Fo8gYDXipPt89KcpYWWeaSZ61f6Bmk4EZ9f",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "23cg5yMkxNNeLLheZBd8SqGBsPBQtxQRhCSiJBp2NHWY",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "26ey6KeiM8cQJfgdQUJwKvQLz4UZ6xFLcSpATt1owKKc",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "2A2VWKHFGzYzB1F1To1QqouSszeZLYQQM9AQuumJWN8V",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "2DJ2PdVZCMVLFExKprBrv2rMHo4CSrD3XQ4DbVbJY7Yx",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "2Sy6B3CXKWmVrXKjshV9cRxwT2Ept3edsXjGaesjYuVN",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "2idaHvej9dnfTAJSs72SWSVodVnTyq8Z3EfzDsiPzLLD",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "2yupCJfQKvDzUKoD2nXC5nYGGWG8aibjL5jpQZteJqSA",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "37EsxH5d23UsJEjrhypr5AxPRzjTCMKcbfrxKxT6Ch1m",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "38qKm99BAitmUgLR7dMb1HsS5GWGa3n9DPs97xNHjVyF",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "3DmvoeikVv3c2MzLcLiWg5dH2ModUgXt1rfQNbXeqbQt",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "3FP4kQUmD1uugLuwmBTx5dYqhpK61hm1NjPyqxSG1d4R",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "3PSCD4BfYG1xFgXuAryscbzr43yqyfEm8kzks1BaFLQr",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "3kvR6QrQ92U64Ub8wNLrtBs6xza9u9QfGy7CR2c9NAj1",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "3u5yenr7DsVzce4FcGS6Yyz1oEo9hxvpoUaKcSNGcPKy",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "45461AbtfbEZVAxgQDirikRbRKCfT8vQxpsuHLke9QSL",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "45ZRa9wR7rGiCj3sKgNqSV5CYB3CXCN68efgvcKrPQSF",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "4F3iH2D3LzMDGs8PmbpZRXswjmGT8RaoSD5dHe17zbzq",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "4KqPquNQtTJWffmsDSzQhy5WPgbg8G1aYZd3GciE7FEB",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "4V9LeBhMX4yAfcyM1fr4KbBUvX2J5hPXQLsiC1AaQsig",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "4gmFsuVQLEZ1sYoSiUSQC3JDSPLPN3qW87joAXCZaaF2",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "4nD8uUsyZ31VPzafA6fYuPKNZsv1DRcCBKyso6h6B7C9",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "4paH4rL8g1rexK3eL6WY2ZTi1zhtUEkZSBYjaxJrhzMg",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "4q4MgXAERnAvxmZjdG6FbCsRLjhuqbqtFV9dcL3qQ5aK",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "4qRx5ykdHW9ycpRkfgA1Jkuj8aZWunarwFaT8358iyNJ",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "56dRG2e1MqERESPbUckTGtoD8CLemk7qiGdHFnoej2mQ",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "57kUWzKWSQbXtshPxpMEEfLESJxnX9y9PXsxc9r1XphF",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "58mk85rAcMoiYSB3WTBRUabEFR4X9doZepNVpfNbK1aQ",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "5ALV3bADPrcB2wC71KQsE6v1t9shjV89y67LTEKDeZBF",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "5LEx3LKECPkp5gAFHzAVYyiseA1SmtTvpfqjSJyta3uP",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "5M73Meqo9ZjezRv5w7U8ni3y9K2rEwCggw4XWbw4CgaY",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "5MUjSw7NmC3MsqBWuVnLDN4DVYc5mLrUVqvvDBZh9B6y",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "5QErCvuR29EXp4Rwsjj15VKYWT1ZuMaS1HrmjmgdpFZs",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "5RmmwhjmgTV38po4bBvQiagvq1nmsZZaHQB5qzYy8FKm",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "5Z12H6kfn7xhLRrRZfoKdKtj8yANMNfoCUCaxscs9sLB",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "5jn2U1je3gDu6KuVP4qhnL1z9VcUpscT6ok8pAXMfTVf",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "5r7QPeKCpGQ294LpVcpEymSrJ21WJsfSdBrLPaSt3buE",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "64SpqFh68V3Yn5qa43Hfc8esnQhj3LHi2kJs7umR3kTp",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "69ArWzwukSwMUvXG3W5qmc9JK56vSw8h1GwMLqekLZsP",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "6KaP6ZGm5MMydRHQdHMPoSu2H9m34cMMwFd7XuWegtQC",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "6VpJJiReGvhP6376XGGD3UYCdG2fjBywS9Fawf3uEnDz",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "6VuDUxGpYoMxkKRJQV1nLwiv5ScbrTTgcEZ26UCPmsDj",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "6azRP6cKiHPCeXErjpyEGFPYLwXo9vXZvELqchkhc6GV",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "6hLxFtyEAmYeMJgsCGvHLu2KC8EuzyD17wbQB4gYpdHd",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "6qwBus7zcU5quYEDGV9AUf2msQEKESEemxaRZwt36wRj",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "6sJzPCeZJUuUW7ocNHvhso19VcvTh5SbQQLaG51XuidU",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "6ty7EiP7WJAkAxgXNbWit4xwK5z275zUgVSn3eDVAfPy",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "6ymFoHvSjUQghqBpxKPY463fvqJ9CidKTEdFPM8Wofkg",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "75JtwgrQE6kTSZMwsZnQHfQNNG2hNVujQsUpD5AMa94A",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "76U4facq1xwCzSmEgPJyJ2r4iBfPSczZXbYRvmCRkUxW",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "7C6t1LPdWFajway7ztapwdKtWv7uaJBpVzpGALhxPFw3",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "7DpnwB3wJh98ZBJrGpzpEVQJpVQzaBdT1eserhq2Tmov",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "7KD8tnnxLRhhpMHT9v48Eu46n6CUouMzJzn8JT9fVgCg",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "7LL8yjDudf7ve3GqTxqSN9d7XLx9Dd3jnQtwpmqYQbNp",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "7PFTVudyifjVk5ePj3umRX3e6rLgvsorxwvQW5mWkAMt",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "7XTHZ3hvtD5G9ZnBCenNsBDqJdhkWjXqQQzpFxGdohGB",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "7ikJd91ymubDwZv2BKaycCeaLDbXEWgJdW2evYPVVoTy",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "7nVdDYUP8pQDSToKGfg9PeCPCkhuqULs7e2qANEUENa5",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "7sTVfj2pM3exACehZ8yaTrHs31BC49xGdF4Ucp7ufKYX",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "8D2jaLkhFnK8LwB9kHaSRGUTYr7a4HmVjUXTqgWFBdU2",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "8ETxjwsNb7Pr3FJY1Qps73cnbN1xDXuZo2Gw3qZNU1co",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "8F2BYN27RxXX9vsrpJnS2q2vdMZ6L3JL14BdzjmHn4aH",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "8JUm1JP8ZfUZKkRcBJLi6C4upWhQrCL4JCNGq4uRVQ3N",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "8QhDZVjWmgT7zgkGZkxEGYfwJByBWDzPC7czN3qu1DGJ",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "8UZJnbBbwUJoUk6VZbZBpm8qkVmFVoKGP2cCSEVcgLTS",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "8XV4kCrbFze6hmJfo4mghpitLoq18Z96ekEAyXNboRRW",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "8YVbB6G5LDRZ6ZCmLqt5bSckn7BauJ4DVUmQuA5F6eCp",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "8ajLRx4gRU77By5TtSZGtVRzC8LRsSPwaWzvP3gEU1PT",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "8jobqYLjbzfJ3uPsXiwDnBPdkNjxUYcTAjAtCk4Wz2FS",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "8p3qoe8PoiTVxSkGNoq5bVTLnBh2BzmwUPheLB5mtrbP",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "8qSUbGqUC2UHHA19p5ZCw7PfTzAQkMcWZkoHhaEhWiwC",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "8sTXqGcdAPs4eYvyVYkL3wvqkAfyoDh4n5vYYankzysk",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "9JGvjo1bu4WAiuSCB2neW6aKniqFECGuJ3DLvSawB39k",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "9MKotNkepVEaBNQPECHzRaaY6Zxehwsd8kem8oJ8z5BE",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "9NdVyiPevriPmWnxvVBboGyDAQN9W89gkXxtqZMTFTQD",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "9R6Wtgtk7ujEM4J98HpSF7rKY52jPpT89x7rcKec6Zck",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "9aqPSbGJbLEQpLiDbPxi8NRkKzSdyXxrZWGa8SsjXAS9",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "9crcXyZaJG5rDVz7qainb4gXQp1Ntnm1CqSMAA1348AA",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "9oaYDLjR8gURrY6zi7BXJcEYbU7LGmxb9iRRfmfFv8ZA",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "9wkpUysFtRczWEaFhR8xe9zuCVTMcCwrnqTD3jAbi3c",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "A75XTqUurfF7ht4FNzcKknPGqMWNQve7HVaqZGLpYTjT",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "AJG1s6XaCwztuK68PWRk3LjHuTxu84eziMQuokFDAM2v",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "AgTZ3NSPHqGAuMQBRkMeQSS8XiTVua5iTQxevSM7ZkBn",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "B2UQ6TuWpr8exhzLZjog5tFSh84r69hrzbXaVxXHgysm",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "BCx5C2YFZNr2yVW9s9svwu3po3Xbnw5nR5zgoH1ryM5X",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "BJ2MYf7cAmFDydFMW4J4aMMkYw4CkgoduHDRH7PNNEp3",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "BRC3rcvSkmdKbmxkr91kfjbfTvnqXj8ZrfTFhapzf1bS",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "BXazocHnT5vDBpUoKfyJ3mAJxAW8ohKavuVxDywsATN8",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "BwLzKK9dEQCb2qxs8dk68svftMquU2dRskLmHQoAg4dG",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "C34L42TqJidRnnGZzYHyYXxeCYdVyDAMzP7DD7noDhX4",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "CVCqyuVUTVmjrqNdh8dQnV4HNUwnf29jX7RxFyiVLufe",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "CZEjktJgt3cQ9yMA3LjLhmoYi12ounN4t2fknfc3q3RH",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "Cj4khckfsCBED9JQArRNxBktPhF4WCBo7bWeyWEP7ZhB",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "CpcgqAS3cGEXUBEoXh4bRWSM8iqHH9ToNWnTGTpU8Z2e",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "D15vpHutvbNKFVFZkEwVV3A8eyuBZyFtAx6a8XMo2r42",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "D5RbZX5826EpgvTrmQVPcSm6ss77isVDKHuFwREw7YzN",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "D7AeFmkGtTa2EahcXXHrpEdJQyM8EA7SfGj6eKtCEn22",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "D8oJSdqoYk6heQsf36217mDm3Yf95umjnXaJiLYA5ZEz",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "D8qtwQUbw7akUkCoTdmRUXxVGEs8KT1RJfbAdp9yw69y",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "DMACupLXCsf8ej9ssoxzUBauyeH5MK1MrFX4kvnDYHUC",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "DYrTCSTdYZGiXUawNzsn2jPDZQbHVZmYMV1Xq9A33SeU",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "DbVk8MRovKCg6KT89UdVbAgFE9vQF3yNAeEjurf5YAcR",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "DbpArNZG5BDHW56pcqkRegpYorLSD1VYBVwfk4jW6RC9",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "DdgBPswnCESxiiQjh7VKnekVqCj83wjsBXaysUm8Lz5T",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "DeZcW7tF1mpaDsXZsAT8qYM6n6uUBtEEzkZeQvWNLyYk",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "DfMgGDTNFrDM79jQ9P7DSMqWVdeZsi3y6HvLCqZDFoek",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "DkcyDxpvB1KoeThbVNaqVDe1aKiXNiTzWEA8rKZcRkBM",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "EDRH3BCSVhnyXKYfMk2HnrhyjPMzHcoz97nmwA2CX2XM",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "ELS62f1ykvoe3zF4EXEQSmbvYQyhkvfesvqQoPnUeioq",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "ENvUii7N99zn5PHHYcUvjXHu8HnbBqmUJxiFx2yBNyAC",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "ET6tTHup5gAsFeTYxXBA72cSX6Cpyvk9o2qCYSmLDuiX",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "EV8F66fnHYZEr7SAVBiySmbqeppXWMd44CRkkRGcwCzi",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "EXNVod88d5Sy9Ag3RTKp1mfjiyBXbMLcxeAFF9SAkcM3",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "EaJiFH1Pvw7BTjUA5qQDpSoFzpoDcPQfS5z9NbL1CWKf",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "EoXLf2yUfJ9yC5Z2vgtWUXAzJj27xZRabemBMDUc1V55",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "ExszNfMQivB1nvMpqL84fsfrfDsPiw55oCPmhvEo7vHk",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "F35VJRm7mFhhpkMRNTGKDDKiyvYeYEBm8xNJdwKRrVUA",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "F3zTwtrmJwqvHKzuL5PK7AyhBuVzSHt4HAwBThr7x2jq",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "F9b4eAXRbdY3su6AdzBqEZbbjuPpGmLv57dFitt27b81",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "FBbQKXCDgVFZAedhjwiKREu4JwFBXt8KfPycTffvczqC",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "FJCSpY4wddFZ6BBnBUn5NGTkQBNZ1NTabxCv1rmfNq13",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "FQmcHN5M9mA5YJX8a52LhuM7D4rpfYGdSa1Mn7PUG1aT",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "FRVnZmDTxgDYF5WTts6n5nTwHHG9wUwBd7Zpv1zBoxys",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "FRrBeakY4dpAENjsKxCYcFvZ3cLAYSKTCVF7vsafzRcY",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "FSinvM9kLmXPWjM5f7xLJv2fqNT9K1QBoBho6eNNQVvX",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "FZNiXqyRW8Yg25pg2JCo3rmp6U6mS3KAYNTAFFcXLBx9",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "FZg3hGZwvbBjb3t1dVSGBsyPEUV1BWqDKc9qUiTbSB71",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "FefDD6xMvkbPfZFeHpvnZGHrxdKZcQP576ok8yYXFA32",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "FhvtpLxHxCvQkjsoGfq648m5LyugCZfUWkU9KHrpBvLh",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "FmwUvfBHmv1MacUfvP3P61fbKxDgJWtC8BHeP1x4d9K3",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "Ft5f9hLgHKg6LZ5kpaCR5rYqzEq6rum2kNHuNpgRZKLw",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "G1fmzak8ZnRzXnx7Gim86CBpd6fqJCgz96c8ynfXomee",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "GArBFtr5QDdSHHmGtNeCRCTMp8ZGPQsyLShSQy2R7aBh",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "GDNH3PhQ4cFffBpG8rptADiJ49TibMzxgU7ywvnoUaAe",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "GWB99RbtvfESCvWVPRjBdP6nprFQhHgiQrJ1sYhQ5eWC",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "Gg9Cng6EF9aU3X798mUHRW9kGLG61Qx2uEvf9oMFFBc7",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "GoiaTtEX88ZWBpt2zhhGxvi8q3QoorsFf98xy8TfZhqe",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "Gz4rVmFEMfp9HGg21uVPUbqPubndKTR6EjvHv6BNQnec",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "HDntauDF72pvZG6D1dsDXh3fRpZPgkTewb4atnn7km7V",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "HKBLr2TPDUDrLJWoyQVMgMo7GWANhfdZveRGGMbcqMds",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "HLF1yDgG8Re3rzGEN7MfqzVvqyvPDFmuAMbcjTaiU3k4",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "HRg1L8SVG8BXGKkCKPXVQYifiUZEabdr9yLwNn1kqz8Y",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "HRnahDKqQ9YPP266X1cEX9tNan3E1gTPr9rk8bULHPxe",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "Haipe1UF47WxFwy6GhMcL1K8eEeiSvwCkBEWcWB4PZrW",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "HqFGAGYrcpLm5Fo2Txs7pa4eJJH8XjxNwAkatiBnveQY",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "J2P2Cf2d7VvmihPzo43kGyQrfncvQTLY4CCa54ZzGcGm",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "J2zpRTrJgmuZYV6SaW2Atoy2oPG5zsT5W7mHiFsSAvyM",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "J7s79RGUHFRV54ofkpRbFL5oGLRZMFDieRQ26kSbdUKA",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "JDzPbcitK8MMrCL4AGE5iKkSLmWb7Zb2bsQqp4zdVSxw",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "NEUVnSuqwaJsun5o7KkiLPsTi4dyMBNLcs7UDDsZZzG",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "V4VbAA64udAnJSmYCw9X7rVeyQmJxfij7Ef2CbfDbze",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "xuNotQFKJdNvayDbgbwnnLxqfR1w9QZ5XvfLEQrpKtc",
+      "amountRaw": "10000000000"
+    },
+    {
+      "wallet": "zkHgfeuACwNuse8MnpHyShfxn27HADtsoZLgqDrmgaU",
+      "amountRaw": "10000000000"
+    }
+  ],
+  "excluded": [],
+  "totals": {
+    "recipients": 153,
+    "amountRaw": "1530000000000",
+    "duplicatesMerged": 0,
+    "invalidEntries": 0
+  }
+}
