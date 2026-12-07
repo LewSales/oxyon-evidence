@@ -62,6 +62,21 @@
       "receipt": "95f6541fa7aadf95161d00dda1fd506a7b98c02932e66ffe3643f47520b332ba",
       "path": "records/mainnet/2026/12/06/00-86553d47afbddac8a61bbb72dec1975e6f69cf1dbf1dcea60177f8112f521157.json",
       "contentSha256": "edae61062879c6d9da37e4e226a6c7185bc3794ffd3e189dcb6d59fa3043caa4"
+    },
+    {
+      "network": "mainnet",
+      "chainId": "319e667ced10452a117472811130444ded357f26",
+      "record": "52d223343a80c02b4fe1046272bd11e3baae1d6370e0b60ab2fb4b7326792174",
+      "batch": "5d5754a0d3de705a690b45727f2dd6b3599c3eaa253c657bd8fe82cdfdd90e01",
+      "authorization": "688ebbbb68a38c621071afd7be7d3dbf38434b63667e287f1091ee7777382830",
+      "claimType": "winlew.airdrop.distribution",
+      "observedAt": 1796604328236,
+      "anchorTx": "8338cdab7566310d784b8dce6f8dde04072d7b8a9f8db8b80e06b62a250f51d1",
+      "anchorBlock": 2319832,
+      "anchorBlockTime": 1796604328930,
+      "receipt": "277a1856c7b12fb4e3eaff2eb7061cacace4eac2761cd5399394f130945bdb58",
+      "path": "records/mainnet/2026/12/07/00-52d223343a80c02b4fe1046272bd11e3baae1d6370e0b60ab2fb4b7326792174.json",
+      "contentSha256": "9522181b059276fcf60138bacf764df192f9df0cece6adb7f5e9f3d64cfdd7a9"
     }
   ],
   "authorizations": [
