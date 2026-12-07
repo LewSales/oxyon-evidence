@@ -1,0 +1,59 @@
+{
+  "record": {
+    "schema": "oxyon.evidence.record.v1",
+    "claim": {
+      "type": "winlew.airdrop.distribution",
+      "statement": "WinLEW two-year anniversary airdrop: paid. 1,530,000 WinLEW to the 153 wallets of snapshot record 86553d47afbddac8a61bbb72dec1975e6f69cf1dbf1dcea60177f8112f521157, 10,000 each, in 31 finalized Solana transactions from diglew.sol on 2026-12-07 (UTC). Every signature is listed; check any on Solscan."
+    },
+    "subject": {
+      "kind": "winlew-airdrop",
+      "network": "mainnet",
+      "chainId": "319e667ced10452a117472811130444ded357f26"
+    },
+    "source": {
+      "kind": "archived",
+      "path": "blobs/sha256/95/9522181b059276fcf60138bacf764df192f9df0cece6adb7f5e9f3d64cfdd7a9.json",
+      "publisher": "the issuer; the archived copy is the only source"
+    },
+    "content": {
+      "mediaType": "application/json",
+      "algorithm": "sha256",
+      "canonicalization": "none — the exact bytes of the archived copy",
+      "sha256": "9522181b059276fcf60138bacf764df192f9df0cece6adb7f5e9f3d64cfdd7a9",
+      "bytes": 34305
+    },
+    "observedAt": 1796604328236,
+    "issuedAt": 1796604328236,
+    "issuer": "4e881c8217945f356900eb5e9e66fcbb05da3829",
+    "anchoredBy": "ee9d194be80f4bafcb9e9f10f765f3afa431a8bc",
+    "authorization": "688ebbbb68a38c621071afd7be7d3dbf38434b63667e287f1091ee7777382830",
+    "establishes": "That these exact bytes existed, unchanged, no later than the block that anchors this record, under the authorization it cites.",
+    "doesNotEstablish": "That the activity they describe happened as described, or was fair. A commitment proves integrity and timing, not truth.",
+    "version": 1
+  },
+  "batch": {
+    "schema": "oxyon.geoproof.anchor.batch.v1",
+    "proofHashes": [
+      "52d223343a80c02b4fe1046272bd11e3baae1d6370e0b60ab2fb4b7326792174"
+    ],
+    "network": "xl1:mainnet:319e667ced10452a117472811130444ded357f26",
+    "anchoredAt": 1796604328236
+  },
+  "receipt": {
+    "schema": "oxyon.evidence.receipt.v1",
+    "kind": "anchor",
+    "record": "52d223343a80c02b4fe1046272bd11e3baae1d6370e0b60ab2fb4b7326792174",
+    "batch": "5d5754a0d3de705a690b45727f2dd6b3599c3eaa253c657bd8fe82cdfdd90e01",
+    "authorization": "688ebbbb68a38c621071afd7be7d3dbf38434b63667e287f1091ee7777382830",
+    "network": "mainnet",
+    "chainId": "319e667ced10452a117472811130444ded357f26",
+    "tx": "8338cdab7566310d784b8dce6f8dde04072d7b8a9f8db8b80e06b62a250f51d1",
+    "signer": "ee9d194be80f4bafcb9e9f10f765f3afa431a8bc",
+    "block": 2319832,
+    "blockHash": "14407a20b0de23a51f5e5e57a43fdc6a4b6b8dde0774961972faeb8981869cc7",
+    "blockTime": 1796604328930,
+    "blockProducer": "ca08120874f071739d932b24da41cc13299123b3",
+    "inclusionNote": "Included in a block produced by ca08…23b3, a producer operated by Oxyon. Inclusion is not verification: the commitment is checked against signatures and hashes, not against who produced the block.",
+    "version": 1
+  }
+}
