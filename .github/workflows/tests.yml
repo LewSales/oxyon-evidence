@@ -24,9 +24,7 @@ jobs:
     timeout-minutes: 20
     env:
       HTTP_PROXY: http://127.0.0.1:9
-      HTTPS_PROXY: http://127.0.0.1:9
-      http_proxy: http://127.0.0.1:9
-      https_proxy: http://127.0.0.1:9
+      HTTPS_PROXY: http://127.0.0.1:9  # Actions env names are case-insensitive; urllib reads these
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
