@@ -125,4 +125,28 @@ node tools/datalake.mjs cleanup --report r.json                                 
 
 **The public XYO lakes (`api.archivist.xyo.network/dataLake`, beta for Sequence)** return HTTP 400 for all 13 historical payload hashes, and also for our anchor transaction hashes. A malformed hash gets a 500 validation error, so the hashes were parsed. 400 is the SDK's "not found", but no positive control was available, so "absent" is likely, not proven. To resolve our payloads, an XL1 viewer must be configured with the lake we write to.
 
+**Sandbox trial (Founder-authorized 2026-12-20; runs once a Sandbox lake exists):**
+
+```
+node tools/datalake.mjs trial --sandbox --confirm-sandbox-host <host shown on the console's Sandbox page> --report trial.json          # read-only checks + dry run
+node tools/datalake.mjs trial --sandbox --confirm-sandbox-host <host> --send --report trial.json                                      # full sequence
+```
+
+It refuses unless `--confirm-sandbox-host` equals the endpoint's host. It then records the service's actual responses rather than assuming what they mean:
+- a random known-absent hash, with and without the credential;
+- a malformed hash;
+- the dry run.
+
+With `--send` it continues:
+- inserts two kinds of invalid data (an object without a schema; a non-array);
+- inserts the synthetic payloads and reads each back with a re-hash;
+- fetches a known-present payload with and without the credential;
+- re-inserts, to detect duplicates.
+
+**Findings it records:**
+- whether "absent" is established: the known-present status must differ from the known-absent status;
+- whether an independent consumer can read and verify a payload **without** credentials.
+
+The report is refused if the credential appears anywhere in it.
+
 Tests: `node --test tools/test_datalake.mjs`. They use a local fake lake: no network, no credential.

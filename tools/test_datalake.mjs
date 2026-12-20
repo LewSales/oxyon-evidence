@@ -9,7 +9,7 @@ import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { DatalakeError, SANDBOX_SCHEMA, client, fetchVerified, historicalPayloads, isSynthetic, mirror, redact, settings, syntheticPayloads, xyoHash } from './datalake.mjs'
+import { DatalakeError, SANDBOX_SCHEMA, client, fetchVerified, historicalPayloads, isSynthetic, mirror, redact, settings, summarize, syntheticPayloads, xyoHash } from './datalake.mjs'
 
 const TOKEN = 'sandbox-test-token-7f3a9c'
 const TOOL = fileURLToPath(new URL('./datalake.mjs', import.meta.url))
@@ -35,7 +35,9 @@ async function fakeLake(mode = 'honest') {
       let body = ''
       req.on('data', (c) => { body += c })
       return req.on('end', () => {
-        const items = JSON.parse(body)
+        let items
+        try { items = JSON.parse(body) } catch { items = null }
+        if (!Array.isArray(items) || !items.every((p) => p && typeof p.schema === 'string')) { res.writeHead(400); return res.end('invalid payloads') }
         for (const p of items) store.set(xyoHash(p), p)
         res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(items))
       })
@@ -128,4 +130,23 @@ test('the credential is sent only as a header and never appears in errors, repor
     const off = { ...env, OXYON_DATALAKE_ENABLED: '' }
     await assert.rejects(run(['probe', '--network', 'mainnet'], off), /disabled/)
   } finally { await fresh.close() }
+})
+
+test('trial: refuses an unconfirmed host, then establishes absent/present behavior and anonymous reads', async () => {
+  const { trial } = await import('./datalake.mjs')
+  const lake = await fakeLake()
+  try {
+    const c = client(cfgFor(lake.endpoint))
+    await assert.rejects(trial(c, { confirmHost: 'other.example', token: TOKEN }), /confirm-sandbox-host/)
+    const dry = await trial(c, { confirmHost: c.host, token: TOKEN })
+    assert.equal(lake.store.size, 0, 'without send nothing is written')
+    assert.equal(dry.steps.find((s) => s.name === 'known-absent get (with credential)').status, 400)
+    const r = await trial(c, { confirmHost: c.host, send: true, token: TOKEN })
+    const f = r.steps.find((s) => s.name === 'findings')
+    assert.match(f.absentMeansMissing, /^established: present 200, absent 400/)
+    assert.match(f.readWithoutCredential, /^no \(HTTP 401\)/)     // the fake lake requires the credential for reads
+    assert.deepEqual(summarize(r.steps.find((s) => s.name === 'duplicate re-insert').results), { duplicate: 3 })
+    assert.ok(!JSON.stringify(r).includes(TOKEN))
+    assert.ok([...lake.store.values()].every(isSynthetic), 'only synthetic payloads were written')
+  } finally { await lake.close() }
 })

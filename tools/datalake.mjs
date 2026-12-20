@@ -14,6 +14,8 @@
 //   node tools/datalake.mjs get    --hash <h> [--hash <h> …]                           read-only
 //   node tools/datalake.mjs mirror --in synth.json --sandbox [--send] [--report r.json]
 //   node tools/datalake.mjs cleanup --report r.json                                    read-only re-check
+//   node tools/datalake.mjs trial --sandbox --confirm-sandbox-host <host> [--send] --report r.json
+//        the Founder-authorized synthetic test sequence; without --send only read-only checks and the dry run
 //
 // Environment: OXYON_DATALAKE_ENABLED=1, OXYON_DATALAKE_ENDPOINT, OXYON_DATALAKE_TOKEN (never printed),
 // OXYON_DATALAKE_AUTH_HEADER (default Authorization), OXYON_DATALAKE_AUTH_SCHEME (default Bearer; "" = raw).
@@ -119,9 +121,17 @@ export function client(cfg, { fetchFn = globalThis.fetch } = {}) {
   const call = async (what, ...args) => {
     try { return await fetchFn(...args) } catch (e) { throw new DatalakeError(redact(`${what}: ${e.message}`, secrets)) }
   }
+  const raw = async (method, path, { body, auth = true } = {}) => {
+    const h = { ...headers }
+    if (!auth) delete h[cfg.authHeader]
+    const res = await call(`${method} ${path}`, `${cfg.endpoint}${path}`, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) })
+    const text = await res.text().catch(() => '')
+    return { status: res.status, body: redact(text.slice(0, 300), secrets), full: text }
+  }
   return {
     host: url.host,
     secrets,
+    raw,
     async get(hash) {
       if (!HASH.test(hash)) throw new DatalakeError(`not a 64-character lowercase hash: ${hash}`)
       const res = await call('get', `${cfg.endpoint}/get/${hash}`, { headers })
@@ -165,6 +175,50 @@ export async function mirror(payloads, lake, { send = false } = {}) {
     results.push({ hash, status: back.status === 'verified' ? 'inserted-verified' : `inserted-${back.status}` })
   }
   return results
+}
+
+/**
+ * The authorized sandbox test sequence. Establishes the hosted service's actual responses (known-absent vs
+ * known-present, malformed, invalid data, unauthenticated reads) instead of assuming what a status means.
+ * Writes only synthetic payloads, and only with send.
+ */
+export async function trial(lake, { confirmHost, send = false, count = 3, token = '' } = {}) {
+  const steps = []
+  const step = (name, data) => { const { full, ...shown } = data; steps.push({ name, ...shown }); return data }
+  if (!confirmHost || confirmHost !== lake.host) {
+    throw new DatalakeError(`refused: --confirm-sandbox-host must equal the endpoint host (${lake.host}), read from the console's Sandbox page`)
+  }
+  if (send && !token) throw new DatalakeError('refused: writes need OXYON_DATALAKE_TOKEN')
+  step('preflight', { endpointHost: lake.host, confirmedAsSandboxBy: 'operator (--confirm-sandbox-host)', credentialConfigured: Boolean(token) })
+  const absent = randomBytes(32).toString('hex')
+  step('known-absent get (with credential)', await lake.raw('GET', `/get/${absent}`))
+  step('known-absent get (no credential)', await lake.raw('GET', `/get/${absent}`, { auth: false }))
+  step('malformed hash get', await lake.raw('GET', '/get/not-a-hash'))
+  const payloads = syntheticPayloads(count)
+  step('dry run', { results: await mirror(payloads, lake) })
+  if (send) {
+    step('invalid data: object without schema', await lake.raw('POST', '/insert', { body: [{ not: 'a payload' }] }))
+    step('invalid data: not an array', await lake.raw('POST', '/insert', { body: { schema: SANDBOX_SCHEMA } }))
+    step('insert synthetic', { results: await mirror(payloads, lake, { send: true }) })
+    const h = xyoHash(payloads[0])
+    const present = step('known-present get (with credential)', await lake.raw('GET', `/get/${h}`))
+    const anon = step('known-present get (no credential)', await lake.raw('GET', `/get/${h}`, { auth: false }))
+    let anonVerified = false
+    try { anonVerified = anon.status === 200 && xyoHash(JSON.parse(anon.full)) === h } catch { /* not JSON */ }
+    step('duplicate re-insert', { results: await mirror(payloads, lake, { send: true }) })
+    const absentStatus = steps[1].status
+    step('findings', {
+      absentStatus, presentStatus: present.status,
+      absentMeansMissing: present.status === 200 && absentStatus !== 200
+        ? `established: present ${present.status}, absent ${absentStatus}` : 'NOT established',
+      readWithoutCredential: anon.status === 200 ? (anonVerified ? 'yes, and the payload re-hashed correctly' : 'yes, but the content did not verify') : `no (HTTP ${anon.status})`,
+      inserted: payloads.map((p) => xyoHash(p)),
+    })
+  }
+  const report = { command: 'trial', mode: 'sandbox', sent: send, endpointHost: lake.host, steps }
+  const text = JSON.stringify(report)
+  if (token && text.includes(token)) throw new DatalakeError('refused to report: the credential appeared in the results')
+  return report
 }
 
 export function summarize(results) {
@@ -238,7 +292,16 @@ async function main(argv) {
     console.log(`${remaining} of ${hashes.length} synthetic payloads still present. The SDK REST client cannot delete: a Sandbox lake is removed 24 h after creation, or delete it in the console.`)
     return 0
   }
-  throw new DatalakeError('usage: node tools/datalake.mjs compat | synth | probe | get | mirror | cleanup (see the header of this file)')
+  if (cmd === 'trial') {
+    if (!flag('sandbox')) throw new DatalakeError('--sandbox is required: the trial runs only against a Sandbox lake')
+    if (!opt('report')) throw new DatalakeError('--report is required')
+    const r = await trial(lake, { confirmHost: opt('confirm-sandbox-host'), send: flag('send'), count: Number(opt('count', 3)), token: cfg.token })
+    for (const s of r.steps) console.log(`${s.name}: ${s.status ?? ''}${s.results ? JSON.stringify(summarize(s.results)) : ''}${s.absentMeansMissing ? ` absent→missing ${s.absentMeansMissing}; read without credential: ${s.readWithoutCredential}` : ''}`)
+    if (!flag('send')) console.log('read-only checks and dry run only: nothing written (add --send)')
+    report(r)
+    return 0
+  }
+  throw new DatalakeError('usage: node tools/datalake.mjs compat | synth | probe | get | mirror | cleanup | trial (see the header of this file)')
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
