@@ -144,12 +144,20 @@ class Redirects(unittest.TestCase):
 
             def log_message(self, *a):
                 pass
+        # The local server is reached directly even where a proxy is configured.
+        self._no_proxy = {k: os.environ.get(k) for k in ('no_proxy', 'NO_PROXY')}
+        os.environ['no_proxy'] = os.environ['NO_PROXY'] = '127.0.0.1'
         self.srv = http.server.HTTPServer(('127.0.0.1', 0), H)
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
         self.base = f'http://127.0.0.1:{self.srv.server_address[1]}'
 
     def tearDown(self):
         self.srv.shutdown(); self.srv.server_close()
+        for k, v in self._no_proxy.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
 
     def test_direct_answer_is_read(self):
         self.assertEqual(ve.fetch_pinned(self.base + '/pinned', attempts=1), BYTES)
