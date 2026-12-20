@@ -22,9 +22,6 @@ jobs:
     if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      HTTP_PROXY: http://127.0.0.1:9
-      HTTPS_PROXY: http://127.0.0.1:9  # Actions env names are case-insensitive; urllib reads these
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,6 +33,9 @@ jobs:
         with:
           node-version: 22
       - name: Python verifier suites (incl. repository boundary and adversarial)
+        env: # closes network access for these suites only (checkout and setup still need it)
+          HTTP_PROXY: http://127.0.0.1:9
+          HTTPS_PROXY: http://127.0.0.1:9 # Actions env names are case-insensitive; urllib reads these
         run: |
           fail=0
           for t in verify/test_*.py; do
