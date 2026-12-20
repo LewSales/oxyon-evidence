@@ -86,3 +86,43 @@ with no `sessionCommitment` fails the check, because duplicates could not be rul
 
 Fixtures for both rules are in `verify/fixtures/winlew/`. They are synthetic, never anchored,
 and not evidence.
+
+## Optional data-lake mirror (sandbox stage; disabled by default)
+
+`tools/datalake.mjs` can put payloads in an XYO Data Lake and fetch them back by hash. **This repository stays the authoritative copy.** A lake is only an extra place to get payloads, and a payload found there proves nothing by itself: authenticity still comes from the checks in VERIFY.md (authorization, signatures, revocation, the anchoring block).
+
+**Compatibility (checked 2026-12-20; `node tools/datalake.mjs compat --sdk <payload-builder>`):**
+- Every historical record, batch and authorization payload has the same hash under Evidence spec v1, `index.json` and the XYO SDK's `PayloadBuilder.hash` (SDK 5.6.2 and 7.0.11): 13/13.
+- So the payloads can be mirrored exactly as they are, without re-anchoring or changing any record.
+- Anchor transactions already commit the record and batch by hash, and authorize transactions commit the authorization.
+- The content blob (the source file's exact bytes) is not an XYO payload. It stays here and at its pinned GitHub source, checked by SHA-256.
+
+**Gates:**
+- Every network call needs `OXYON_DATALAKE_ENABLED=1` and an endpoint (`OXYON_DATALAKE_ENDPOINT` or `--endpoint`). Only `https` is accepted, plus `http` for localhost tests.
+- Writes also need `--sandbox` and `--send`.
+- Writes accept only synthetic payloads (schema `oxyon.sandbox.synthetic.v1`): real evidence is refused, because production mirroring is not authorized.
+- Synthetic payloads use their own schema, start their label with "SYNTHETIC", and name no issuer, delegate or authorization, so they can never pass as records.
+
+**Credential:**
+- `OXYON_DATALAKE_TOKEN` is sent only as a header (`OXYON_DATALAKE_AUTH_HEADER`, default `Authorization`; `OXYON_DATALAKE_AUTH_SCHEME`, default `Bearer`).
+- It is redacted from every error, report and output. A credential in the endpoint URL is refused.
+
+```
+node tools/datalake.mjs compat [--sdk <…/payload-builder/dist/neutral/index.mjs>]   # offline
+node tools/datalake.mjs synth --count 3 --out synth.json                            # offline
+node tools/datalake.mjs probe --network mainnet|sequence [--report r.json]          # read-only
+node tools/datalake.mjs get --hash <h> [--hash <h> …]                               # read-only, re-hashes locally
+node tools/datalake.mjs mirror --in synth.json --sandbox [--send] --report r.json   # dry run without --send
+node tools/datalake.mjs cleanup --report r.json                                     # read-only re-check
+```
+
+**`mirror` handles each payload in turn:**
+1. Checks the lake first. Already present and identical: `duplicate`. Present with different content: `conflict`, never overwritten.
+2. Inserts the rest.
+3. Reads every insert back and re-hashes it locally: `inserted-verified`, or `inserted-mismatch` if the lake altered it.
+
+**Cleanup:** the SDK's REST client has no delete (`GET {endpoint}/get/{hash}`, `POST {endpoint}/insert`). A Sandbox lake is removed 24 h after creation, or it can be deleted in the console. `cleanup` reports what is still present.
+
+**The public XYO lakes (`api.archivist.xyo.network/dataLake`, beta for Sequence)** return HTTP 400 for all 13 historical payload hashes, and also for our anchor transaction hashes. A malformed hash gets a 500 validation error, so the hashes were parsed. 400 is the SDK's "not found", but no positive control was available, so "absent" is likely, not proven. To resolve our payloads, an XL1 viewer must be configured with the lake we write to.
+
+Tests: `node --test tools/test_datalake.mjs`. They use a local fake lake: no network, no credential.
