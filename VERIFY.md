@@ -188,6 +188,16 @@ Every check row should read `[ok]` (none `[pending]`), and the exit code should 
 `[statement]` ("Disclosure", "Oxyon's disclosure") are statements, not checks; before 2026-11-14 they printed as `[ok]`.
 **Exit 0 alone is not a verdict:** a run with `[pending]` rows also exits 0 (see §9).
 
+**Which repository is used (since 2026-12-20).**
+- **The root:** the verifier reads authorizations, revocations, archived content and the index only from a validated repository root. That is the nearest folder above the record holding all three of `index.json`, `keys/` and `verify/verify_evidence.py`.
+  - A folder with only some of them, such as a stray `keys/` or `blobs/` somewhere above, is never taken for the repository.
+  - To check a record kept elsewhere, name a clone: `python verify/verify_evidence.py <record> --root <clone>`. The named folder must pass the same check.
+- **The boundary:** every evidence file is opened after resolving `..`, symbolic links and junctions, and refused if it would leave that root.
+  - Hashes and network names taken from the evidence must be well-formed before they name a file.
+  - A standalone bundle reads archived content from the nearest `blobs/` between itself and its repository's root, or, outside any repository, only from its own folder. It can't choose another location.
+- A record outside any repository, an invalid `--root`, or a path that would leave the boundary is `[INCOMPLETE]` (exit 2).
+- Passing this structural check says nothing about authenticity: every check in §1–6 still applies.
+
 ## 8. Check that the verifier rejects bad evidence
 
 ```
@@ -239,7 +249,7 @@ The exit code is a verdict on the evidence only when one was reached:
 |---|---|
 | `0` | No row failed (`[ok]`, `[statement]` and `[pending]` only) |
 | `1` | At least one row is `[FAIL]` |
-| `2` | `[INCOMPLETE]`: a file the evidence chain needs is missing, the record is outside a clone of this repository, or the evidence is malformed (not JSON, or an unexpected structure). Nothing was concluded; never VERIFIED. Before 2026-11-14, malformed input crashed with exit 1 |
+| `2` | `[INCOMPLETE]`: a file the evidence chain needs is missing, the record is outside a clone of this repository (or `--root` is not one), a path would leave the repository, or the evidence is malformed (not JSON, or an unexpected structure). Nothing was concluded; never VERIFIED. Before 2026-11-14, malformed input crashed with exit 1 |
 | `3` | `[UNAVAILABLE]`: GitHub, the RPC or the block CDN could not be read. **Nothing was concluded**; run it again. An unreachable source is never reported as a failed check |
 
 **For scripts: read an explicit verdict, never exit 0 alone.** Exit 0 means only that no check failed. Use
@@ -405,6 +415,7 @@ Two record types, built by `tools/airdrop.mjs` and anchored with `tools/evidence
 | `python verify/test_tx_integrity.py` | Edited transactions are rejected; off-chain payloads, unfamiliar schemas and storage metadata are accepted |
 | `python verify/test_unavailable.py` | An unreachable source gives exit 3 and `[UNAVAILABLE]`, never `[FAIL]` |
 | `python verify/test_pending.py` | Offline: an intact transaction awaiting the reported finalized head is `[pending]` (receipt `INCONCLUSIVE`); a finalized one passes; tampered blocks, a wrong signer, missing commitments and an expired window still fail; an unreachable source raises UNAVAILABLE. Also pins exit code and receipt status together (VERIFIED 0, FAILED 1, pending 0 + INCONCLUSIVE, UNAVAILABLE 3 + NOT_EVALUATED) and that `selftest.py` never accepts a pending genuine record |
+| `python verify/test_repository_boundary.py` | Offline, synthetic repositories in their own temporary tree (the search never looks above it). Covers: a valid repository and nested records; a record copied outside; an unrelated parent holding only `keys/` (even with a planted authorization) or only `blobs/`; conflicting partial markers; nested repositories (nearest wins); a valid and invalid `--root`; `..` traversal through the index, revocation lookup, authorization and network fields; junction or symlink escapes for `blobs/` and `records/`; a bundle naming its own `root`. Each is refused or `[INCOMPLETE]` |
 | `python verify/test_adversarial.py` | Offline, behind a dead proxy: truncated or non-JSON records, a missing batch, wrong types and a record outside a clone are `[INCOMPLETE]` (exit 2, receipt `INCONCLUSIVE`, no traceback, no `[ok]` row); the genuine record with no network is `[UNAVAILABLE]` (exit 3), never `[FAIL]` |
 | `python verify/test_receipt_check.py` | Offline: `receipt_check.py` accepts valid 0.1 and 0.2 receipts, including pending and unavailable ones; rejects malformed, unsupported, altered (outcome, counts, hidden failure), incomplete and impossible receipts; never echoes receipt text as a command; uses no network and runs nothing |
 | `python verify/test_receipt.py` | The `--receipt` file never claims more than the run established. Covers: outcome mapping (a `[pending]` check is never `VERIFIED`); signatures `NOT_EVALUATED`; finality as RPC-reported; producer `INFERRED`; no network calls in receipt code; and, offline, the same stdout and exit code with and without the flag |

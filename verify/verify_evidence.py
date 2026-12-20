@@ -316,10 +316,12 @@ def published_revocation(root, net):
     """Reads keys/<net>/revocations/<hash>.json from the evidence repository, if present (re-hashed by the caller)."""
     import os
     def lookup(h):
+        if not (is_hex64(h) and is_network(net)):
+            return None
         try:
-            with open(os.path.join(root, 'keys', net, 'revocations', f'{h}.json'), encoding='utf-8') as f:
+            with open(inside(root, 'keys', net, 'revocations', f'{h}.json'), encoding='utf-8') as f:
                 return json.load(f)
-        except (OSError, ValueError):
+        except (OSError, ValueError, RepositoryError):
             return None
     return lookup if root else None
 
@@ -429,14 +431,16 @@ def find_record_bundle(root, record_hash):
     import os
     try:
         def read(rel, mode='rb'):
-            with open(os.path.join(root, rel), mode) as f:
+            with open(inside(root, rel), mode) as f:
                 return f.read()
         idx = json.loads(read('index.json'))
         entry = next(e for e in idx.get('records', []) if e.get('record') == record_hash)
         b = json.loads(read(entry['path']))
         sha = b['record']['content']['sha256']
+        if not is_hex64(sha):
+            return None
         raw = read(os.path.join('blobs', 'sha256', sha[:2], sha + '.json'))
-    except (OSError, ValueError, StopIteration, KeyError, TypeError):
+    except (OSError, ValueError, StopIteration, KeyError, TypeError, RepositoryError):
         return None
     if xyo_hash(b['record']) != record_hash or hashlib.sha256(raw).hexdigest() != b['record']['content']['sha256']:
         return None
@@ -584,18 +588,97 @@ def leg_verdict(c, signer, commits):
     return False, None
 
 
-def find_root(path):
-    """The nearest folder above `path` holding blobs/ (the repository root), else the file's own."""
+# ── Repository boundary (2026-12-20) ──────────────────────────────────────────────────────────────────────
+# One place decides which folder is the evidence repository, and every evidence file is opened through
+# inside(), which refuses a path that resolves (through "..", a symbolic link or a junction) outside it.
+# A folder that passes is only structurally an oxyon-evidence clone: that says nothing about authenticity,
+# which still rests on the hash, signature, authorization, revocation and chain checks below.
+
+class RepositoryError(Exception):
+    """The repository boundary could not be established or would be left. Reported as INCOMPLETE."""
+
+
+REPOSITORY_MARKERS = ('index.json', 'keys/', 'verify/verify_evidence.py')
+
+
+def _real(path):
     import os
-    here = os.path.dirname(os.path.abspath(path))
-    d = here
+    return os.path.realpath(os.path.abspath(path))
+
+
+def is_hex64(v):
+    import re
+    return isinstance(v, str) and re.fullmatch(r'[0-9a-f]{64}', v) is not None
+
+
+def is_network(v):
+    import re
+    return isinstance(v, str) and re.fullmatch(r'[a-z0-9-]{1,32}', v) is not None
+
+
+def within(base, path):
+    """True if `path`, fully resolved, is `base` or below it."""
+    import os
+    b, p = os.path.normcase(_real(base)), os.path.normcase(_real(path))
+    try:
+        return os.path.commonpath([b, p]) == b
+    except ValueError:  # different drives
+        return False
+
+
+def is_repository_root(folder):
+    """All three markers together: index.json, keys/ and the verifier at verify/verify_evidence.py."""
+    import os
+    return (os.path.isfile(os.path.join(folder, 'index.json')) and os.path.isdir(os.path.join(folder, 'keys'))
+            and os.path.isfile(os.path.join(folder, 'verify', 'verify_evidence.py')))
+
+
+def resolve_root(path, explicit=None):
+    """The validated repository root (canonical path) for the evidence file at `path`, or None.
+    An explicit --root must pass the same structural check as a discovered one. Without it, the nearest
+    folder above the file that holds all the markers; a folder with only some of them (a stray keys/ or
+    blobs/) is never taken for the repository."""
+    import os
+    if explicit is not None:
+        r = _real(explicit)
+        if not (os.path.isdir(r) and is_repository_root(r)):
+            raise RepositoryError(f'--root {explicit} is not an oxyon-evidence repository '
+                                  f'(it needs {", ".join(REPOSITORY_MARKERS)} together)')
+        return r
+    d = os.path.dirname(_real(path))
     while True:
-        if os.path.isdir(os.path.join(d, 'blobs')):
+        if is_repository_root(d):
             return d
         parent = os.path.dirname(d)
         if parent == d:
-            return here
+            return None
         d = parent
+
+
+def inside(base, *parts):
+    """The resolved path of `parts` under `base`; RepositoryError if it would resolve outside `base`."""
+    import os
+    p = _real(os.path.join(base, *parts))
+    if not within(base, p):
+        raise RepositoryError(f"{'/'.join(str(x) for x in parts)} resolves outside {base}")
+    return p
+
+
+def archive_base(path, root):
+    """Bundle mode: where blobs/ is read. Inside a repository, the nearest folder from the bundle up to the
+    root that holds blobs/ (never above the root). Outside any repository, the bundle's own folder only."""
+    import os
+    here = os.path.dirname(_real(path))
+    if root is None:
+        return here
+    d = here
+    while within(root, d):
+        if os.path.isdir(os.path.join(d, 'blobs')):
+            return d
+        if os.path.normcase(d) == os.path.normcase(_real(root)):
+            break
+        d = os.path.dirname(d)
+    return _real(root)
 
 
 def member_identifiers(value, path='content'):
@@ -628,6 +711,8 @@ def same_match_records(root, record_hash, session):
     import re
     others = []
     for path in glob.glob(os.path.join(root, 'records', '**', '*.json'), recursive=True):
+        if not within(root, path):  # a link out of the repository is not one of its records
+            continue
         try:
             doc = json.load(open(path, encoding='utf-8'))
         except (ValueError, OSError):
@@ -645,32 +730,34 @@ def same_match_records(root, record_hash, session):
         # Only a well-formed SHA-256 names an archived file: anything else (a number, a path) is skipped.
         if not isinstance(sha, str) or not re.fullmatch(r'[0-9a-f]{64}', sha):
             continue
-        blob = os.path.join(root, 'blobs', 'sha256', sha[:2], sha + '.json')
         try:
+            blob = inside(root, 'blobs', 'sha256', sha[:2], sha + '.json')
             other = json.loads(open(blob, 'rb').read().decode('utf-8'))
-        except (ValueError, OSError):
+        except (ValueError, OSError, RepositoryError):
             continue
         if isinstance(other, dict) and other.get('sessionCommitment') == session:
             others.append(h)
     return sorted(others)
 
 
-def load_repo_record(path):
+def load_repo_record(path, explicit_root=None):
     """Repository mode: a published record file {record, batch, receipt}. The authorization and its
     receipt are found in keys/ by hash; the transaction hashes come from the receipts, which are
     Oxyon's claims and are re-checked against the chain below."""
     import os
     doc = json.load(open(path, encoding='utf-8'))
-    root = os.path.dirname(os.path.abspath(path))
-    while root and not os.path.isdir(os.path.join(root, 'keys')):
-        parent = os.path.dirname(root)
-        if parent == root:
-            print('[INCOMPLETE] Cannot find the repository root (no keys/ directory above the record), so the '
-                  'authorization cannot be followed. Run it from a clone of oxyon-evidence. Nothing was concluded; this is not VERIFIED.')
-            sys.exit(2)
-        root = parent
+    root = resolve_root(path, explicit_root)
+    if root is None:
+        print('[INCOMPLETE] Cannot find the repository root (no folder above the record holds index.json, keys/ and '
+              'verify/verify_evidence.py together), so the authorization cannot be followed. Run it from a clone of '
+              'oxyon-evidence, or name one with --root. Nothing was concluded; this is not VERIFIED.')
+        sys.exit(2)
     net = doc['record']['subject']['network']
-    auth_path = os.path.join(root, 'keys', net, 'authorizations', doc['record']['authorization'] + '.json')
+    if not is_network(net):
+        raise ValueError(f'subject.network is not a network name: {str(net)[:40]!r}')
+    if not is_hex64(doc['record']['authorization']):
+        raise ValueError('record.authorization is not a 64-hex hash')
+    auth_path = inside(root, 'keys', net, 'authorizations', doc['record']['authorization'] + '.json')
     if not os.path.exists(auth_path):
         return {'root': root, 'missing': f"authorization file keys/{net}/authorizations/{doc['record']['authorization'][:16]}….json", 'record': doc['record'], 'batch': doc['batch']}
     auth_doc = json.load(open(auth_path, encoding='utf-8'))
@@ -702,33 +789,40 @@ def main():
     # Its row index is recorded so the receipt can tell the two apart without matching text.
     _RUN['statements'] = statements = set()
     state = lambda title, detail: (statements.add(len(rows)), rows.append((True, title, detail)))
+    explicit_root = sys.argv[sys.argv.index('--root') + 1] if '--root' in sys.argv[2:-1] else None
+    if '--root' in sys.argv and explicit_root is None:
+        raise RepositoryError('--root needs a folder, after the evidence file')
     bundle = json.load(open(sys.argv[1], encoding='utf-8'))
     if 'receipt' in bundle:
-        bundle = load_repo_record(sys.argv[1])
+        bundle = load_repo_record(sys.argv[1], explicit_root)
         if 'missing' in bundle:
             print(f"[INCOMPLETE] Required file missing: {bundle['missing']}. The evidence chain cannot be followed end to end; nothing else was checked.")
             sys.exit(2)
+    elif isinstance(bundle, dict):
+        bundle.pop('root', None)  # where evidence is read from is decided here, never by the evidence file
     for flag, field in (('--authorization-tx', 'authorizationTx'), ('--anchor-tx', 'anchorTx')):
         if flag in sys.argv:
             bundle[field] = {'network': bundle['record']['subject']['network'], 'hash': sys.argv[sys.argv.index(flag) + 1].lower()}
     auth, record, batch = bundle['authorization'], bundle['record'], bundle['batch']
 
     import os
-    # The archive (blobs/) sits at the repository root; a bundle outside the repository is
-    # read beside the folders above it, so an archived source is found wherever this runs.
-    root = bundle.get('root') or find_root(sys.argv[1])
+    # The archive (blobs/) sits at the validated repository root. A standalone bundle reads the nearest
+    # blobs/ between itself and its repository's root, or, outside any repository, only its own folder.
+    root = bundle.get('root') or archive_base(sys.argv[1], resolve_root(sys.argv[1], explicit_root))
     want = record['content']['sha256']
     src = record.get('source') or {}
-    blob = os.path.join(root, 'blobs', 'sha256', want[:2], want + '.json')
+    # A malformed hash names no archived file (the bytes check below then fails as before); a well-formed
+    # one is opened only inside the boundary.
+    blob = inside(root, 'blobs', 'sha256', want[:2], want + '.json') if is_hex64(want) else None
     if src.get('url'):
         try:
             raw, where = fetch(src['url']), 'GitHub at the pinned commit'
         except Exception:
-            raw, where = (open(blob, 'rb').read(), 'archived copy (GitHub unavailable)') if os.path.exists(blob) else (b'', 'nowhere: source unavailable')
+            raw, where = (open(blob, 'rb').read(), 'archived copy (GitHub unavailable)') if blob and os.path.exists(blob) else (b'', 'nowhere: source unavailable')
     else:
         # A record with no public source (a WinLEW game result or reward trail): the archived
         # copy IS its source, published beside the record so the hash can be recomputed.
-        raw, where = (open(blob, 'rb').read(), "the archived copy, this record's only source") if os.path.exists(blob) else (b'', 'nowhere: the archived copy is missing')
+        raw, where = (open(blob, 'rb').read(), "the archived copy, this record's only source") if blob and os.path.exists(blob) else (b'', 'nowhere: the archived copy is missing')
     sha = hashlib.sha256(raw).hexdigest()
     commit = f", commit {src['commit'][:10]}" if src.get('commit') else ''
     add(sha == want and len(raw) == record['content']['bytes'],
@@ -1125,6 +1219,13 @@ def _malformed(e):
     return 2
 
 
+def _outside(e):
+    """The repository could not be established, or an evidence file would be read from outside it."""
+    print(f'[INCOMPLETE] Repository boundary: {e}. Nothing was read from outside the repository and nothing was '
+          'concluded; this is not VERIFIED.')
+    return 2
+
+
 if __name__ == '__main__':
     receipt_path = _take_receipt_arg()
     if receipt_path is None:
@@ -1136,6 +1237,8 @@ if __name__ == '__main__':
             sys.exit(3)
         except MALFORMED as e:
             sys.exit(_malformed(e))
+        except RepositoryError as e:
+            sys.exit(_outside(e))
     else:
         code, note = 1, None
         try:
@@ -1147,6 +1250,8 @@ if __name__ == '__main__':
             code, note = 3, str(e)
         except MALFORMED as e:
             code, note = _malformed(e), f'malformed or unexpected evidence ({type(e).__name__})'
+        except RepositoryError as e:
+            code, note = _outside(e), 'repository boundary'
         except BaseException as e:
             _write_receipt(receipt_path, 99, f'{type(e).__name__}')
             raise
