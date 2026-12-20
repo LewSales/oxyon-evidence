@@ -423,6 +423,8 @@ Two record types, built by `tools/airdrop.mjs` and anchored with `tools/evidence
 | `python verify/test_airdrop.py` | Offline, synthetic wallets, simulated Solana. Snapshot shape problems are caught (duplicates, order, totals, non-Solana addresses, fractional amounts, a paid treasury, no recipients). An exact distribution verifies, including one transaction paying several wallets. A list that differs from the snapshot fails. Solana disagreeing fails: wrong amount, recipient, sender, token or decimals; a failed or missing transaction; an extra recipient. A payout before the snapshot's anchor fails. An unreachable Solana RPC, a non-final anchor, and a missing or tampered snapshot are not evaluated |
 | `python verify/test_one_match.py` | One match, one record. Covers: duplicates, from both sides; several duplicates in a stable order; other matches and claim types; malformed record files; malformed content hashes; missing archived content; results without a `sessionCommitment`; repeated runs. It also checks that **every committed record** still hashes to its file name, has its archived content, and that no committed game result shares a match or names a member |
 
+**Continuous integration** (`.github/workflows/tests.yml`). Every pull request and push to `main` runs every `verify/test_*.py` and `node --test tools/test_*.mjs`, offline with Python's network access closed. The selftest and the live verification of every record in `index.json` run only when started by hand (Actions > tests > Run workflow). They depend on GitHub and XYO, so they never gate a merge, and that run's log is their record.
+
 Run them with `python -I` to keep the current directory off Python's import path.
 
 ## Limits
