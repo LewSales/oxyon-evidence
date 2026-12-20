@@ -1,0 +1,77 @@
+# Routine tests for the verifier and the tools (2026-12-20). Read-only: no secrets, no credentials, no writes.
+#   offline  every pull request and push to main. Deterministic: synthetic fixtures, fakes and local servers only.
+#            Network access is closed off for Python (a dead proxy), so a suite that reached out would fail here
+#            instead of quietly depending on XYO or GitHub.
+#   live     only when started by hand (Actions > tests > Run workflow). Verifies every historical record against
+#            the live chain and runs the selftest. It depends on XYO and GitHub being reachable, so it never gates
+#            a merge; its log is the recorded result of that run.
+# Public repository: GitHub-hosted standard runners cost nothing here. No paid runners, no other services.
+name: tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  offline:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HTTP_PROXY: http://127.0.0.1:9
+      HTTPS_PROXY: http://127.0.0.1:9
+      http_proxy: http://127.0.0.1:9
+      https_proxy: http://127.0.0.1:9
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Python verifier suites (incl. repository boundary and adversarial)
+        run: |
+          fail=0
+          for t in verify/test_*.py; do
+            echo "::group::$t"
+            python -I "$t" || { fail=1; echo "::error::$t failed"; }
+            echo "::endgroup::"
+          done
+          exit $fail
+      - name: Node tool tests
+        run: node --test tools/test_*.mjs
+
+  live:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Every historical record, against the live chain
+        run: |
+          echo "| record | result |" >> "$GITHUB_STEP_SUMMARY"; echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          fail=0
+          for p in $(python -I -c "import json; print(' '.join(r['path'] for r in json.load(open('index.json'))['records']))"); do
+            echo "::group::$p"
+            code=0; python -I verify/verify_evidence.py "$p" || code=$?  # steps run under bash -e
+            echo "::endgroup::"
+            echo "| \`$p\` | exit $code |" >> "$GITHUB_STEP_SUMMARY"
+            [ $code -eq 0 ] || fail=1
+          done
+          exit $fail
+      - name: Selftest (genuine record accepted, broken fixtures rejected)
+        if: always()
+        run: python -I verify/selftest.py
