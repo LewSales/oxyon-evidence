@@ -188,6 +188,16 @@ Every check row should read `[ok]` (none `[pending]`), and the exit code should 
 `[statement]` ("Disclosure", "Oxyon's disclosure") are statements, not checks; before 2026-11-14 they printed as `[ok]`.
 **Exit 0 alone is not a verdict:** a run with `[pending]` rows also exits 0 (see §9).
 
+**Source provenance is checked apart from content integrity (since 2026-12-20).**
+- **A matching SHA-256 shows integrity only:** the bytes are the ones committed. It does not show where they came from.
+- **For a pinned source,** the verifier parses the record's `repository`, `commit`, `path` and `url` strictly. The URL must be exactly `https://raw.githubusercontent.com/<owner>/<repo>/<40-hex commit>/<path>` as defined by the other three fields: no port, credentials, query, fragment or percent-encoding, a lowercase host, and safe path segments.
+- **Retrieval:** the bytes must then be read from that URL. A redirect anywhere else is refused, and the final address is checked again.
+- **The rows it prints:**
+  - `Source provenance: repository, commit, path and URL agree` (FAIL if not; the declared URL is then not fetched).
+  - `Snapshot bytes match the record` (integrity, stating where the bytes came from).
+  - `Source provenance: these bytes were read from the pinned URL`. This is `[pending]` when GitHub is unavailable or redirects and the archived copy was used instead: integrity may hold, provenance is not shown, and the result is never VERIFIED.
+- **An archived-source record** prints `The archived source is addressed by its SHA-256` (its `source.path` must be `blobs/sha256/<sha[:2]>/<sha>.json`), as the browser explorer already checked.
+
 **Which repository is used (since 2026-12-20).**
 - **The root:** the verifier reads authorizations, revocations, archived content and the index only from a validated repository root. That is the nearest folder above the record holding all three of `index.json`, `keys/` and `verify/verify_evidence.py`.
   - A folder with only some of them, such as a stray `keys/` or `blobs/` somewhere above, is never taken for the repository.
@@ -415,6 +425,7 @@ Two record types, built by `tools/airdrop.mjs` and anchored with `tools/evidence
 | `python verify/test_tx_integrity.py` | Edited transactions are rejected; off-chain payloads, unfamiliar schemas and storage metadata are accepted |
 | `python verify/test_unavailable.py` | An unreachable source gives exit 3 and `[UNAVAILABLE]`, never `[FAIL]` |
 | `python verify/test_pending.py` | Offline: an intact transaction awaiting the reported finalized head is `[pending]` (receipt `INCONCLUSIVE`); a finalized one passes; tampered blocks, a wrong signer, missing commitments and an expired window still fail; an unreachable source raises UNAVAILABLE. Also pins exit code and receipt status together (VERIFIED 0, FAILED 1, pending 0 + INCONCLUSIVE, UNAVAILABLE 3 + NOT_EVALUATED) and that `selftest.py` never accepts a pending genuine record |
+| `python verify/test_source_provenance.py` | Offline. All historical records have consistent sources (2 pinned, 3 archived). Inconsistent or unsafe sources are rejected: another repo, commit or file; lookalike host; credentials; port; query; fragment; `http`; percent-encoding; backslash; uppercase host; short or branch commit; another host or extra segment in `repository`; `..` or `.`; whitespace; `javascript:`. A matching hash from a wrong source FAILS, and the wrong source isn't fetched. An unavailable or redirected source is pending, never VERIFIED. Wrong bytes at the pinned URL fail. Redirects away (absolute or relative) are refused against a local server |
 | `python verify/test_repository_boundary.py` | Offline, synthetic repositories in their own temporary tree (the search never looks above it). Covers: a valid repository and nested records; a record copied outside; an unrelated parent holding only `keys/` (even with a planted authorization) or only `blobs/`; conflicting partial markers; nested repositories (nearest wins); a valid and invalid `--root`; `..` traversal through the index, revocation lookup, authorization and network fields; junction or symlink escapes for `blobs/` and `records/`; a bundle naming its own `root`. Each is refused or `[INCOMPLETE]` |
 | `python verify/test_adversarial.py` | Offline, behind a dead proxy: truncated or non-JSON records, a missing batch, wrong types and a record outside a clone are `[INCOMPLETE]` (exit 2, receipt `INCONCLUSIVE`, no traceback, no `[ok]` row); the genuine record with no network is `[UNAVAILABLE]` (exit 3), never `[FAIL]` |
 | `python verify/test_receipt_check.py` | Offline: `receipt_check.py` accepts valid 0.1 and 0.2 receipts, including pending and unavailable ones; rejects malformed, unsupported, altered (outcome, counts, hidden failure), incomplete and impossible receipts; never echoes receipt text as a command; uses no network and runs nothing |

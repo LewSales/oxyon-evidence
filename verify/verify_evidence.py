@@ -426,6 +426,145 @@ def airdrop_snapshot_problems(c):
     return p
 
 
+# ── Source provenance (2026-12-20) ───────────────────────────────────────────────────────────────────────
+# Content integrity (the bytes hash to the committed SHA-256) and source provenance (those bytes are the file
+# at the declared repository, commit and path) are separate claims. A matching hash never establishes
+# provenance: the declared fields must agree with each other and with the URL, by strict parsing, and the
+# bytes must actually be retrieved from that URL with no redirect leaving it.
+
+SOURCE_HOST, REPOSITORY_HOST = 'raw.githubusercontent.com', 'github.com'
+
+
+class SourceRedirect(Exception):
+    """The source server redirected away from the declared pinned URL."""
+
+
+def _name_ok(seg):
+    import re
+    return isinstance(seg, str) and re.fullmatch(r'[A-Za-z0-9_.-]{1,100}', seg) is not None and seg not in ('.', '..')
+
+
+def _strict_https(url, host):
+    """Path segments of an https URL on exactly `host` (no port, credentials, query or fragment), else None."""
+    from urllib.parse import urlsplit
+    if not isinstance(url, str) or any(c.isspace() or ord(c) < 32 for c in url) or '\\' in url or '%' in url:
+        return None
+    try:
+        u = urlsplit(url)
+        port = u.port
+    except ValueError:
+        return None
+    if u.scheme != 'https' or u.hostname != host or u.netloc != host or port is not None or u.query or u.fragment or '?' in url or '#' in url:
+        return None
+    if not u.path.startswith('/') or '//' in u.path:
+        return None
+    return u.path[1:].split('/')
+
+
+def source_provenance(record):
+    """(kind, problems, canonical_url). kind is 'pinned' (a public file at a commit) or 'archived' (the
+    archived copy is the only source). problems is a list; empty means the declared fields agree."""
+    import re
+    src = record.get('source') if isinstance(record.get('source'), dict) else {}
+    want = (record.get('content') or {}).get('sha256')
+    if not src.get('url'):
+        expect = f'blobs/sha256/{want[:2]}/{want}.json' if is_hex64(want) else None
+        problems = [] if expect and src.get('path') == expect else [f"the archived source should be named {expect or 'by a valid SHA-256'}, not {str(src.get('path'))[:80]!r}"]
+        if src.get('repository') or src.get('commit'):
+            problems.append('an archived-source record also declares a repository or commit')
+        return 'archived', problems, None
+    problems = []
+    repo = _strict_https(src.get('repository'), REPOSITORY_HOST)
+    if not (repo and len(repo) == 2 and all(_name_ok(x) for x in repo)):
+        problems.append('repository is not https://github.com/<owner>/<name>')
+        repo = None
+    commit = src.get('commit')
+    if not (isinstance(commit, str) and re.fullmatch(r'[0-9a-f]{40}', commit)):
+        problems.append('commit is not a full 40-character lowercase SHA')
+        commit = None
+    path = src.get('path')
+    if not (isinstance(path, str) and path and all(_name_ok(x) for x in path.split('/'))):
+        problems.append('path is not a safe repository path')
+        path = None
+    canonical = f'https://{SOURCE_HOST}/{repo[0]}/{repo[1]}/{commit}/{path}' if repo and commit and path else None
+    if canonical and src.get('url') != canonical:
+        problems.append(f'url is not the one its repository, commit and path define ({canonical})')
+    elif not canonical and _strict_https(src.get('url'), SOURCE_HOST) is None:
+        problems.append(f'url is not a plain https URL on {SOURCE_HOST}')
+    return 'pinned', problems, (canonical if not problems else None)
+
+
+def fetch_pinned(canonical, attempts=3):
+    """The bytes at exactly `canonical`. A redirect is followed only to the same URL; anywhere else raises
+    SourceRedirect, and the final address is checked again after the response."""
+    import time
+
+    class Pinned(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            if newurl != canonical:
+                raise SourceRedirect(f'redirected (HTTP {code}) away from the pinned URL')
+            return super().redirect_request(req, fp, code, msg, headers, newurl)
+    opener = urllib.request.build_opener(Pinned)
+    last = 'no answer'
+    for attempt in range(1, attempts + 1):
+        try:
+            with opener.open(urllib.request.Request(canonical, headers=UA), timeout=30) as r:
+                if r.geturl() != canonical:
+                    raise SourceRedirect('the response came from another address')
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                raise Unavailable(f'{SOURCE_HOST} answered 404 for the pinned file')
+            last = f'HTTP {e.code}'
+        except (urllib.error.URLError, OSError, ValueError) as e:
+            if isinstance(getattr(e, 'reason', None), SourceRedirect):
+                raise e.reason
+            last = type(getattr(e, 'reason', None) or e).__name__
+        if attempt < attempts:
+            time.sleep(1.5 * attempt)
+    raise Unavailable(f'{SOURCE_HOST} could not be read after {attempts} tries ({last})')
+
+
+def source_rows(record, read_archived, fetcher=None):
+    """(rows, raw, where): the source checks as (ok, title, detail) rows, the bytes the content check used,
+    and where they were read from (stated as it happened: the pinned URL, or the archived copy and why).
+    Content integrity and source provenance are separate rows; a matching hash never stands in for provenance."""
+    import hashlib as _h
+    fetcher = fetcher or fetch_pinned
+    src = record.get('source') if isinstance(record.get('source'), dict) else {}
+    want = (record.get('content') or {}).get('sha256')
+    kind, problems, canonical = source_provenance(record)
+    rows, retrieved, why = [], False, ''
+    raw = None
+    if kind == 'pinned':
+        rows.append((not problems, 'Source provenance: repository, commit, path and URL agree',
+                     f"{src.get('repository')} @ {str(src.get('commit'))[:10]}, file {src.get('path')}" if not problems else '; '.join(problems)))
+        if canonical:
+            try:
+                raw, retrieved = fetcher(canonical), True
+                where = f'{SOURCE_HOST} at commit {canonical.split("/")[5][:10]}'
+            except (Unavailable, SourceRedirect) as e:
+                why = str(e)
+        else:
+            why = 'the declared source is inconsistent, so it was not read'
+        if raw is None:
+            a = read_archived()
+            raw, where = (a, f'the archived copy ({why})') if a is not None else (b'', f'nowhere ({why}; no archived copy)')
+    else:
+        rows.append((not problems, 'The archived source is addressed by its SHA-256', src.get('path') if not problems else '; '.join(problems)))
+        a = read_archived()
+        raw, where = (a, "the archived copy, this record's only source") if a is not None else (b'', 'nowhere: the archived copy is missing')
+    sha = _h.sha256(raw).hexdigest()
+    rows.append((sha == want and len(raw) == (record.get('content') or {}).get('bytes'),
+                 'Snapshot bytes match the record', f"{len(raw)} bytes from {where}, sha256 {sha[:16]}…"))
+    if kind == 'pinned' and not problems:
+        # Integrity from the archived copy does not show that the bytes are the file at the declared source.
+        rows.append((True if retrieved and sha == want else False if retrieved else None,
+                     'Source provenance: these bytes were read from the pinned URL',
+                     canonical if retrieved else f'not established ({why}); integrity may still hold from the archived copy, provenance is not shown'))
+    return rows, raw, where
+
+
 def find_record_bundle(root, record_hash):
     """The published bundle of an Oxyon record, located through index.json and re-hashed (None if absent or wrong)."""
     import os
@@ -814,19 +953,11 @@ def main():
     # A malformed hash names no archived file (the bytes check below then fails as before); a well-formed
     # one is opened only inside the boundary.
     blob = inside(root, 'blobs', 'sha256', want[:2], want + '.json') if is_hex64(want) else None
-    if src.get('url'):
-        try:
-            raw, where = fetch(src['url']), 'GitHub at the pinned commit'
-        except Exception:
-            raw, where = (open(blob, 'rb').read(), 'archived copy (GitHub unavailable)') if blob and os.path.exists(blob) else (b'', 'nowhere: source unavailable')
-    else:
-        # A record with no public source (a WinLEW game result or reward trail): the archived
-        # copy IS its source, published beside the record so the hash can be recomputed.
-        raw, where = (open(blob, 'rb').read(), "the archived copy, this record's only source") if blob and os.path.exists(blob) else (b'', 'nowhere: the archived copy is missing')
+    archived_copy = lambda: open(blob, 'rb').read() if blob and os.path.exists(blob) else None
+    source_checks, raw, where = source_rows(record, archived_copy)
+    for r in source_checks:
+        add(*r)
     sha = hashlib.sha256(raw).hexdigest()
-    commit = f", commit {src['commit'][:10]}" if src.get('commit') else ''
-    add(sha == want and len(raw) == record['content']['bytes'],
-        'Snapshot bytes match the record', f"{len(raw)} bytes from {where}{commit}, sha256 {sha[:16]}…")
 
     # WinLEW claims describe members' activity, so their published content may carry only
     # salted commitments -- never a Discord ID, a WinLEW account id or a wallet address.
